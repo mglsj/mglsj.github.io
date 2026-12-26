@@ -1,0 +1,181 @@
+---
+import { Image } from "astro:assets";
+import { story, last, number } from "../story";
+import "../style.css";
+import room from "../worlds/0.png";
+import repair from "../worlds/1.png";
+import study from "../worlds/2.png";
+import city from "../worlds/3.png";
+import hall from "../worlds/5.png";
+import desk from "../worlds/6.png";
+const backgrounds = { room, repair, study, city, hall, desk };
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#09071b" />
+    <title>Sometimes they listen. — Lakshyajeet Jalal</title>
+    <meta
+      name="description"
+      content="I tell computers to do stuff. Sometimes they listen. Scroll through my story, from a broken PC in Haldwani to the systems I study today."
+    />
+    <script is:inline>
+      // Avoid showing the complete title before the motion script starts.
+      document.documentElement.classList.add("booting");
+      setTimeout(
+        () => document.documentElement.classList.remove("booting"),
+        5000,
+      );
+    </script>
+    <link rel="icon" href="/computer.svg" />
+  </head>
+  <body>
+    <div id="art" hidden>
+      {Object.entries(backgrounds).map(([key, src]) => (
+        <Image
+          id={key}
+          src={src}
+          alt=""
+          format="webp"
+          quality={91}
+          loading="eager"
+          fetchpriority={key === "room" ? "high" : "low"}
+        />
+      ))}
+    </div>
+    <header class="flex justify-between items-center">
+      <a
+        href="#start"
+        class="brand flex items-center"
+        data-go="0"
+        aria-label="Back to the beginning"
+      >
+        <span aria-hidden="true">&gt;_</span>mglsj
+      </a>
+      <div class="tools flex items-center">
+        <button id="sound" aria-label="Ambient sound" aria-pressed="false">
+          <span class="bars" aria-hidden="true">
+            {[8, 15, 21, 11, 17, 7].map((n) => (
+              <i style={"height:" + n + "px"} />
+            ))}
+          </span>
+          <span>
+            Sound <span id="state">off</span>
+          </span>
+        </button>
+        <button id="open" aria-label="Chapters" aria-haspopup="dialog">
+          <span>Chapters</span>
+          <i aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+    <main id="start">
+      <div id="stage">
+        <canvas id="journey" aria-hidden="true"></canvas>
+        <div class="shade" aria-hidden="true"></div>
+        <div class="shade right" aria-hidden="true"></div>
+        {story.map((p, i) => (
+          <section
+            class:list={[
+              "scene",
+              { prologue: i === 0, epilogue: i === last, right: p.right },
+            ]}
+            data-step={i}
+          >
+            {i === 0 && (
+              <div class="greeting" aria-hidden="true">
+                <span data-type>Hello,</span> <em data-type>world.</em>
+              </div>
+            )}
+            <div class="copy">
+              <div class="label flex items-center">
+                {i === 0 ? (
+                  <>
+                    <span class="sr-only">{p.place}</span>
+                    <span aria-hidden="true" data-type>
+                      {p.place}
+                    </span>
+                  </>
+                ) : (
+                  p.place
+                )}
+                {p.when && (
+                  <>
+                    <b></b>
+                    {p.when}
+                  </>
+                )}
+              </div>
+              {i === 0 ? (
+                <h1 aria-label={p.title + " " + p.accent}>
+                  <span data-type>{p.title}</span>
+                  <em data-type>{p.accent}</em>
+                </h1>
+              ) : (
+                <h2>
+                  {p.title}
+                  <br />
+                  <em>{p.accent}</em>
+                  {i === last && <i class="caret"></i>}
+                </h2>
+              )}
+              {p.text && <p>{p.text}</p>}
+              {i === 2 && (
+                <small class="hint">Move to steer · Tap to fire</small>
+              )}
+              {i === 5 && (
+                <button id="ping" aria-label="Send ping to the bot">
+                  Send !ping <span>↵</span>
+                </button>
+              )}
+              {i === last && <div class="signature">— Lakshyajeet Jalal</div>}
+            </div>
+          </section>
+        ))}
+      </div>
+    </main>
+    <button id="dive" data-go="1">
+      Scroll to dive in
+      <i class="arrows" aria-hidden="true"></i>
+    </button>
+    <footer class="flex justify-between items-center">
+      <button id="next">
+        <i class="arrows" aria-hidden="true"></i>
+        <span>Keep scrolling</span>
+      </button>
+      <nav class="flex items-center" aria-label="Story progress">
+        <output aria-live="off">01</output>
+        {story.slice(1).map((p, i) => (
+          <button
+            data-go={i + 1}
+            aria-label={p.name ?? p.title + " " + p.accent}
+          ></button>
+        ))}
+        <span>{last}</span>
+      </nav>
+    </footer>
+    <div id="shutter" aria-hidden="true"></div>
+    <dialog aria-label="Chapters" data-lenis-prevent>
+      <div class="flex items-center justify-between">
+        <span class="label">Chapters</span>
+        <button id="close" aria-label="Close chapters">
+          ×
+        </button>
+      </div>
+      <div class="chapters">
+        {story.map((p, i) => (
+          <button data-go={i}>
+            <span>{number(i)}</span>
+            {p.name ?? p.title + " " + p.accent}
+          </button>
+        ))}
+      </div>
+    </dialog>
+    <script>
+      import "../journey";
+    </script>
+  </body>
+</html>
