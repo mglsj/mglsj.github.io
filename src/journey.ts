@@ -2,7 +2,6 @@ import gsap from "gsap";
 import Lenis from "lenis";
 import { typewriter } from "./typewriter";
 import { captionMotion } from "./captions";
-import { ambience } from "./sound";
 import { film } from "./film";
 import { clamp, ease } from "./pixels";
 import { last, number, story } from "./story";
@@ -12,16 +11,17 @@ const find = <T extends HTMLElement = HTMLElement>(selector: string) =>
 const frames = Array.from(document.querySelectorAll<HTMLElement>(".scene"));
 const canvas = find<HTMLCanvasElement>("#journey");
 const movie = film(canvas);
-const sound = ambience(find("#sound"));
-const dialog = find<HTMLDialogElement>("dialog");
 const next = find("#next");
 const ping = find("#ping");
 const footer = find("footer");
 const shades = [find(".shade"), find(".shade.right")];
-const header = find("header");
 const dive = find("#dive");
 const shutter = find("#shutter");
 const writer = typewriter(frames[0]);
+frames[0].style.setProperty(
+  "--summer-view",
+  'url("' + find<HTMLImageElement>("#road").src + '")',
+);
 const captions: gsap.core.Timeline[] = [];
 const preference = matchMedia("(prefers-reduced-motion: reduce)");
 let reduced = preference.matches;
@@ -57,18 +57,15 @@ function activate(i: number) {
   frames.forEach((el, n) => {
     el.inert = i !== n;
   });
-  document
-    .querySelectorAll<HTMLElement>("nav button,dialog [data-go]")
-    .forEach((b) => {
-      if (Number(b.dataset.go) === i) b.setAttribute("aria-current", "step");
-      else b.removeAttribute("aria-current");
-    });
+  document.querySelectorAll<HTMLElement>("nav button").forEach((b) => {
+    if (Number(b.dataset.go) === i) b.setAttribute("aria-current", "step");
+    else b.removeAttribute("aria-current");
+  });
   find<HTMLOutputElement>("output").value = number(i);
   find("#next span").textContent =
     i === last ? "Start again" : "Keep scrolling";
   next.classList.toggle("replay", i === last);
-
-  sound(i);
+  document.body.classList.toggle("ending", i === last);
 }
 function caption(n: number, v: number) {
   const el = frames[n];
@@ -98,9 +95,6 @@ function layout(v: number) {
   if (before !== after) caption(after, v);
 
   const atDesk = ease(0.68, 0.96, v);
-  alpha(header, atDesk);
-  header.style.transform = "translateY(" + (atDesk - 1) * 16 + "px)";
-  header.inert = atDesk < 0.5;
   alpha(footer, atDesk);
   footer.inert = atDesk < 0.5;
   alpha(dive, 1 - ease(0.02, 0.21, v));
@@ -121,6 +115,8 @@ function position() {
 function paint(force = false) {
   const p = position();
   writer(clamp(1 + p));
+  if (force || p <= 0 || lastPaint <= 0)
+    frames[0].style.setProperty("--view", String(ease(-0.99, -0.68, p)));
   const v = reduced ? Math.round(p) : Math.max(0, p);
   const moved = lastPaint !== v;
   if (moved || force) layout(v);
@@ -141,7 +137,7 @@ document.documentElement.classList.remove("booting");
 gsap.ticker.add((time) => {
   const dt = Math.min(0.08, time - previousTime);
   previousTime = time;
-  if (dialog.open || document.hidden) return;
+  if (document.hidden) return;
   scroll.raf(time * 1000);
   if (!reduced) animationTime += dt;
   paint();
@@ -183,10 +179,6 @@ function go(n: number) {
   moveTo(n <= 0 ? -lead : Math.min(last, n));
 }
 function moveTo(target: number) {
-  if (dialog.open) {
-    dialog.close();
-    scroll.start();
-  }
   cancelCut();
   const distance = Math.abs(Math.max(0, target) - lastPaint);
   const typingDistance = Math.abs(
@@ -238,37 +230,17 @@ document.querySelectorAll<HTMLElement>("[data-go]").forEach(
       go(Number(b.dataset.go));
     }),
 );
-find("#open").onclick = () => {
-  cancelCut();
-  scroll.stop();
-  dialog.showModal();
-  dialog.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
-};
-find("#close").onclick = () => dialog.close();
-dialog.onclose = () => scroll.start();
-dialog.onclick = (e) => {
-  const box = dialog.getBoundingClientRect();
-  if (
-    e.target === dialog &&
-    (e.clientX < box.left ||
-      e.clientX > box.right ||
-      e.clientY < box.top ||
-      e.clientY > box.bottom)
-  )
-    dialog.close();
-};
 next.onclick = () => go(active === last ? 0 : active + 1);
 ping.onclick = () => {
   movie.ping(animationTime);
   ping.innerHTML = "Pong! <span>✓</span>";
-  sound(5);
   window.clearTimeout(pingTimer);
   pingTimer = window.setTimeout(() => {
     ping.innerHTML = "Send !ping <span>↵</span>";
   }, 1050);
 };
 function steer(e: PointerEvent) {
-  if (active !== 2 || dialog.open || reduced) return;
+  if (active !== 2 || reduced) return;
   movie.steer(e.clientX / innerWidth, animationTime);
 }
 window.addEventListener("pointermove", steer);
@@ -276,16 +248,14 @@ window.addEventListener("pointerdown", (e) => {
   if (
     active === 2 &&
     !reduced &&
-    !dialog.open &&
     !(e.target as HTMLElement).closest("button,a")
   ) {
     steer(e);
     movie.fire(animationTime);
-    sound(2);
   }
 });
 window.addEventListener("keydown", (e) => {
-  if (dialog.open || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (active === 2 && !reduced && ["a", "d"].includes(e.key.toLowerCase())) {
     movie.steer(e.key.toLowerCase() === "a" ? 0 : 1, animationTime);
   } else if (e.key === "Home" || e.key === "End") {

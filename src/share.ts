@@ -14,16 +14,35 @@ import {
 
 // The club's five lights become a network, then the same network carries the papers.
 export function share(g: Surface, v: number, time: number) {
-  const { line, halo, rect, sky, disc, text } = pixels(g);
+  const { line, halo, rect, text } = pixels(g);
   const files = ease(13.25, 13.85, v);
   const stars = ease(14.15, 14.65, v);
   const x = mix(196, 432, files),
     y = 180;
-  rect(0, 0, 640, 360, "#0c0b29");
-  halo(x, y, 238, "#482456");
-  sky(time, time + stars * 130, 145);
+  rect(0, 0, 640, 360, "#121d3b");
+  halo(x, y, 238, "#284779");
+  for (let k = 0; k < 15; k++) {
+    const cx = random(k) * 640,
+      cy = random(k + 34) * 360;
+    line(
+      [
+        [cx - 3, cy],
+        [cx + 3, cy],
+      ],
+      cream,
+      2,
+    );
+    line(
+      [
+        [cx, cy - 3],
+        [cx, cy + 3],
+      ],
+      cream,
+      2,
+    );
+  }
   const nodes: Point[] = [];
-  const count = 5 + Math.floor(27 * step(12.51, 12.97, v));
+  const count = 5 + Math.floor(25 * step(12.51, 12.97, v));
   for (let i = 0; i < count; i++) {
     const radius = i < 5 ? 53 : i < 15 ? 94 : 143;
     const angle =
@@ -49,7 +68,7 @@ export function share(g: Surface, v: number, time: number) {
             ? nodes[Math.floor((i - 5) / 2)]
             : nodes[5 + Math.floor(((i - 15) * 10) / 17)];
     const p = (time * 0.49 + i * 0.472 + v * 2) % 1;
-    line([parent, node], "#7964ad", 1);
+    line([parent, node], "#8bb4dd", 1);
     const u = mix(parent[0], node[0], p),
       w = mix(parent[1], node[1], p);
     if (files > 0.8 && i % 3 === 0) {
@@ -59,21 +78,31 @@ export function share(g: Surface, v: number, time: number) {
   }
   for (let i = 0; i < count; i++) {
     const [u, w] = nodes[i];
-    halo(u, w, 16, i < 5 ? "#ffbd7199" : "#87fee17d");
-    disc(u, w, 5, night);
-    disc(u, w, 3, i < 5 ? amber : mint);
+    g.beginPath();
+    for (let j = 0; j < 10; j++) {
+      const a = (j * Math.PI) / 5 + time * 0.4 + i,
+        r = j % 2 ? 5 : 10;
+      g.lineTo(u + Math.sin(a) * r, w + Math.cos(a) * r);
+    }
+    g.closePath();
+    g.lineJoin = "round";
+    g.fillStyle = ["#ffd544", "#ff6953", "#91f2ba", "#fff8db"][i % 4];
+    g.fill();
+    g.strokeStyle = night;
+    g.lineWidth = 1.35;
+    g.stroke();
   }
   const size = 1 - files;
   if (size > 0) {
     g.save();
     g.translate(x, y);
     g.scale(size, size);
-    rect(-26, -18, 52, 36, night);
+    rect(-34, -21, 68, 42, night);
     text(
       String(count).padStart(2, "0") + (count >= 30 ? "+" : ""),
       0,
       10,
-      38,
+      32,
       cream,
       "center",
     );

@@ -140,8 +140,8 @@ export function circuits(g: Surface, v: number, time: number) {
   const { rect, disc, line, spark, halo } = pixels(g);
   const cx = 436,
     cy = 180;
-  rect(0, 0, 640, 360, "#130f2e");
-  halo(cx, cy, 294, "#1a4456");
+  rect(-30, 0, 680, 360, "#255162");
+  halo(cx, cy, 294, "#8acbc6");
   // Fan out from a central network switch to the router, cameras and a PC.
   const stations: Point[] = [
     [349, 62],
@@ -159,10 +159,10 @@ export function circuits(g: Surface, v: number, time: number) {
         [x + 60, y - 28],
         [x + 79, y - 28],
       ],
-      "#2e3b59",
+      "#70c0cc",
       1,
     );
-    rect(x - 2, y - 2, 5, 5, "#3f4262");
+    rect(x - 2, y - 2, 5, 5, "#58a8a7");
   }
   for (let j = 0; j < 4; j++) {
     const [x, y] = stations[j],
@@ -183,8 +183,8 @@ export function circuits(g: Surface, v: number, time: number) {
     }
     const lit = t >= 0.95 ? mint : "#73637d";
     rect(x - 31, y - 26, 62, 55, night);
-    rect(x - 30, y - 26, 60, 50, "#405273");
-    rect(x - 28, y - 24, 56, 46, "#222944");
+    rect(x - 30, y - 26, 60, 50, "#ffbc43");
+    rect(x - 28, y - 24, 56, 46, "#fff6de");
     if (j === 0 || j === 3) {
       rect(x - 16, y - 12, 32, 21, "#dcaca4");
       rect(x - 14, y - 10, 28, 17, night);
@@ -219,16 +219,29 @@ export function circuits(g: Surface, v: number, time: number) {
   }
 }
 
-export function chat(g: Surface, progress: number, reply: number) {
+export function chat(
+  g: Surface,
+  progress: number,
+  reply: number,
+  mobileWidth?: number,
+) {
   const { rect, text, halo } = pixels(g);
-  rect(0, 0, 640, 360, "#110d26");
-  halo(424, 170, 310, "#37224f");
-  const x = 321,
+  rect(0, 0, 640, 360, "#62364f");
+  halo(424, 170, 310, "#f29265");
+  g.save();
+  const scale = mobileWidth ? Math.min(1, mobileWidth / 275) : 1;
+  const center = mobileWidth
+    ? 0.78 * (640 - mobileWidth) + mobileWidth / 2
+    : 470;
+  g.translate(center, 180);
+  g.scale(scale, scale);
+  g.translate(-470, -180);
+  const x = 349,
     y = 87;
   rect(x + 6, y + 7, 241, 173, "#09071b");
-  rect(x, y, 241, 173, "#ab6686");
-  rect(x + 2, y + 2, 237, 169, "#100f26");
-  rect(x + 2, y + 2, 237, 23, "#673b67");
+  rect(x, y, 241, 173, "#f04344");
+  rect(x + 2, y + 2, 237, 169, "#343359");
+  rect(x + 2, y + 2, 237, 23, "#e64a42");
   text("bot.py", x + 10, y + 18, 17, cream);
   for (let i = 0; i < 3; i++)
     rect(x + 197 + i * 14, y + 10, 7, 7, [mint, amber, "#ff8875"][i]);
@@ -263,4 +276,5 @@ export function chat(g: Surface, progress: number, reply: number) {
     );
   rect(x + 12, y + 148, 217, 14, "#24213e");
   rect(x + 17, y + 151, 4, 8, mint);
+  g.restore();
 }

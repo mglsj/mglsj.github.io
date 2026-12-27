@@ -28,36 +28,36 @@ const mapTile = buffer();
 
 function paintTown() {
   const { rect, disc, line } = pixels(mapTile.getContext("2d")!);
-  rect(0, 0, 640, 360, "#393358");
-  const roofs = ["#bb656d", "#8277a4", "#d4937e", "#a57998", "#656795"];
+  rect(0, 0, 640, 360, "#ffefbd");
+  const roofs = ["#ed6558", "#65b9de", "#f4996f", "#f8c946", "#b5a3d5"];
   for (let r = 0; r < 8; r++) {
     for (let c = -1; c < 10; c++) {
       const x = c * 64 + 26,
         y = r * 46 - 7;
-      rect(x - 4, y - 3, 58, 40, "#6a5073");
-      rect(x - 4, y - 3, 58, 2, "#b07784");
+      rect(x - 4, y - 3, 58, 40, "#9fcd88");
+      rect(x - 4, y - 3, 58, 2, "#589868");
       for (let i = 0; i < 6; i++) {
         const u = x + (i % 3) * 17,
           w = y + Math.floor(i / 3) * 17;
         const id = r * 87 + 7 * c + i,
           rand = random(id);
         if (rand < 0.24) {
-          rect(u, w, 14, 15, "#293752");
+          rect(u, w, 14, 15, "#85c978");
           for (let j = 0; j < 3; j++) {
             const dx = u + 4 + random(id + j) * 7,
               dy = w + 4 + random(id * 42 + j) * 7;
-            disc(dx, dy, 5, "#252746");
-            disc(dx - 1, dy - 2, 4, "#396173");
-            disc(dx - 2, dy - 4, 2, "#70a58c");
+            disc(dx, dy, 5, "#386853");
+            disc(dx - 1, dy - 2, 4, "#57b16e");
+            disc(dx - 2, dy - 4, 2, "#9bdd68");
           }
         } else {
           const color = roofs[Math.floor(5 * random(id * 2))];
-          rect(u, w, 15, 16, "#382348");
-          rect(u, w + 2, 13, 12, "#734769");
+          rect(u, w, 15, 16, "#482939");
+          rect(u, w + 2, 13, 12, "#fff6ec");
           rect(u, w - 1, 13, 11, color);
-          rect(u, w - 1, 13, 2, "#ecb88f");
-          rect(u + 3, w + 2, 5, 5, "#594367");
-          rect(u + 3, w + 2, 4, 3, "#927091");
+          rect(u, w - 1, 13, 2, "#fff5bc");
+          rect(u + 3, w + 2, 5, 5, "#395469");
+          rect(u + 3, w + 2, 4, 3, "#79c6d1");
           if (rand > 0.43) rect(u + 3, w + 11, 3, 2, cream);
           if (rand > 0.69) rect(u + 9, w + 11, 2, 2, amber);
         }
@@ -72,21 +72,21 @@ function paintTown() {
     [382, 263],
     [382, 380],
   ];
-  line(river, "#252640", 45);
-  line(river, "#bc8797", 41);
-  line(river, "#66849b", 35);
-  line(river, "#335a84", 29);
+  line(river, "#405976", 45);
+  line(river, "#96d3b0", 41);
+  line(river, "#bff9ee", 35);
+  line(river, "#53bdeb", 29);
   for (let i = 0; i < 100; i++) {
     const [x, y] = follow(river, random(i)).at(-1)!;
-    rect(x + random(i + 44) * 20 - 13, y, 2 + (i % 6), 1, "#8bc3c9");
+    rect(x + random(i + 44) * 20 - 13, y, 2 + (i % 6), 1, "#fffcff");
   }
   for (const [x, y] of [
     [392, 32],
     [319, 170],
     [382, 308],
   ]) {
-    rect(x - 26, y - 7, 52, 14, "#bd8583");
-    rect(x - 26, y - 4, 52, 9, "#46466c");
+    rect(x - 26, y - 7, 52, 14, "#956446");
+    rect(x - 26, y - 4, 52, 9, "#ffc661");
   }
 }
 
@@ -119,7 +119,7 @@ export function town() {
       rect(x - 2, y - 2, 5, 5, cream);
     }
     halo(...where, 42, "#86ffda88");
-    pin(g, where, time, amber);
+    pin(g, where, time, "#ff503e");
     return where;
   };
 }

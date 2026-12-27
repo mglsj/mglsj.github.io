@@ -38,11 +38,10 @@ export function pixels(g: Surface) {
     g.fillText(str, Math.round(x), Math.round(y));
   }
   function disc(x: number, y: number, r: number, color: string) {
-    r = Math.round(r);
-    for (let i = -r; i <= r; i++) {
-      const d = Math.floor(Math.sqrt(r * r - i * i));
-      rect(x - d, y + i, d * 2 + 1, 1, color);
-    }
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fillStyle = color;
+    g.fill();
   }
   function line(points: Point[], color: string, size = 1) {
     g.beginPath();

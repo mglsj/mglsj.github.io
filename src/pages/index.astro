@@ -1,14 +1,28 @@
 ---
 import { Image } from "astro:assets";
-import { story, last, number } from "../story";
+import room from "../summer/room.png";
+import repair from "../summer/repair.png";
+import study from "../summer/study.png";
+import city from "../summer/town.png";
+import hall from "../summer/hall.png";
+import desk from "../summer/desk.png";
+import road from "../summer/road.png";
+import coal from "../summer/coal.png";
+import school from "../summer/kindergarten.webp";
+import bus from "../summer/futaba.svg?url";
+const backgrounds = {
+  room,
+  repair,
+  study,
+  city,
+  hall,
+  desk,
+  road,
+  coal,
+  school,
+};
+import { story, last } from "../story";
 import "../style.css";
-import room from "../worlds/0.png";
-import repair from "../worlds/1.png";
-import study from "../worlds/2.png";
-import city from "../worlds/3.png";
-import hall from "../worlds/5.png";
-import desk from "../worlds/6.png";
-const backgrounds = { room, repair, study, city, hall, desk };
 ---
 
 <!doctype html>
@@ -16,7 +30,7 @@ const backgrounds = { room, repair, study, city, hall, desk };
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#09071b" />
+    <meta name="theme-color" content="#fff5d1" />
     <title>Sometimes they listen. — Lakshyajeet Jalal</title>
     <meta
       name="description"
@@ -34,44 +48,18 @@ const backgrounds = { room, repair, study, city, hall, desk };
   </head>
   <body>
     <div id="art" hidden>
-      {Object.entries(backgrounds).map(([key, src]) => (
+      <img id="futaba" src={bus} alt="" />
+      {Object.entries(backgrounds).map(([id, src]) => (
         <Image
-          id={key}
+          id={id}
           src={src}
           alt=""
-          format="webp"
-          quality={91}
           loading="eager"
-          fetchpriority={key === "room" ? "high" : "low"}
+          format="webp"
+          quality={90}
         />
       ))}
     </div>
-    <header class="flex justify-between items-center">
-      <a
-        href="#start"
-        class="brand flex items-center"
-        data-go="0"
-        aria-label="Back to the beginning"
-      >
-        <span aria-hidden="true">&gt;_</span>mglsj
-      </a>
-      <div class="tools flex items-center">
-        <button id="sound" aria-label="Ambient sound" aria-pressed="false">
-          <span class="bars" aria-hidden="true">
-            {[8, 15, 21, 11, 17, 7].map((n) => (
-              <i style={"height:" + n + "px"} />
-            ))}
-          </span>
-          <span>
-            Sound <span id="state">off</span>
-          </span>
-        </button>
-        <button id="open" aria-label="Chapters" aria-haspopup="dialog">
-          <span>Chapters</span>
-          <i aria-hidden="true"></i>
-        </button>
-      </div>
-    </header>
     <main id="start">
       <div id="stage">
         <canvas id="journey" aria-hidden="true"></canvas>
@@ -87,7 +75,15 @@ const backgrounds = { room, repair, study, city, hall, desk };
           >
             {i === 0 && (
               <div class="greeting" aria-hidden="true">
-                <span data-type>Hello,</span> <em data-type>world.</em>
+                {["Hello,", "world."].map((word) => (
+                  <span class="tile-word">
+                    {Array.from(word, (letter) => (
+                      <span class="tile">
+                        <span class="tile-face">{letter}</span>
+                      </span>
+                    ))}
+                  </span>
+                ))}
               </div>
             )}
             <div class="copy">
@@ -158,22 +154,6 @@ const backgrounds = { room, repair, study, city, hall, desk };
       </nav>
     </footer>
     <div id="shutter" aria-hidden="true"></div>
-    <dialog aria-label="Chapters" data-lenis-prevent>
-      <div class="flex items-center justify-between">
-        <span class="label">Chapters</span>
-        <button id="close" aria-label="Close chapters">
-          ×
-        </button>
-      </div>
-      <div class="chapters">
-        {story.map((p, i) => (
-          <button data-go={i}>
-            <span>{number(i)}</span>
-            {p.name ?? p.title + " " + p.accent}
-          </button>
-        ))}
-      </div>
-    </dialog>
     <script>
       import "../journey";
     </script>
